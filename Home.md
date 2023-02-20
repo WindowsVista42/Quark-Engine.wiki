@@ -6,5 +6,5 @@ This wiki is up to date as of February 20, 2023.
 - [Design Decisions](https://github.com/WindowsVista42/Quark-Engine/wiki/Design-Decisions)
 - [Features and Technology](https://github.com/WindowsVista42/Quark-Engine/wiki/Engine-Features-and-Technology)
 - [Architecture](https://github.com/WindowsVista42/Quark-Engine/wiki/Architecture-Overview)
-- [Open Source Libraries]()
-- [Resources]()
+- [Open Sourced Libraries](https://github.com/WindowsVista42/Quark-Engine/wiki/Open-Sourced-Libraries)
+- [Resources](https://github.com/WindowsVista42/Quark-Engine/wiki/Resources)
