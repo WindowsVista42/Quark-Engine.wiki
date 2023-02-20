@@ -63,7 +63,7 @@ culled_count: 0
 ```
 
 ## Entity Component System
-For Quark I have written a custom entity component system. Earlier in the project, I was using [EnTT](https://github.com/skypjack/entt) (definitelly check it out), but felt I could simplify things, so I developed my own.
+For Quark I have written a custom entity component system. Earlier in the project, I was using [EnTT](https://github.com/skypjack/entt) (an awesome library), but felt I could simplify things, so I developed my own.
 
 The entity component system I developed is based on bitsets and was designed with CPU intrinsics in mind. As well, pointers to components are also stable which is useful for libraries like Bullet3. Instead of needing to allocate and store physics objects separately, we can pass a pointer to the storage directly.
 
