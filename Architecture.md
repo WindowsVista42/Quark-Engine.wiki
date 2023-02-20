@@ -135,6 +135,7 @@ void os_decommit_mem(u8* ptr, usize size);
 This is showing the OS memory allocation API. Since modern x64 computers and operating systems support virtual addressing this API is built with that in mind. The virtual addressing functions are particularly useful for my implementation of arena allocators. They use virtual addressing to remove the need to copy data when resizing the internal memory pool.
 
 ## See also
+- [ThreadPool](https://github.com/WindowsVista42/Quark-Engine/wiki/Open-Sourced-Libraries#threadpool)
 - [Arena Based Memory Management](https://github.com/WindowsVista42/Quark-Engine/wiki/Features-and-Technology#arena-based-memory-management)
 
 # Engine Layer
