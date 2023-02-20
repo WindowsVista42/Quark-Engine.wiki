@@ -1,4 +1,4 @@
-This section describes the high-level goals I have for the engine.
+This section describes the major design decisions I have made for the engine.
 
 ## Make the Engine Enjoyable to Use
 Starting this project, I wanted the engine to be easy and joyful to use. To do this, I had a couple of goals in mind:
