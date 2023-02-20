@@ -37,7 +37,7 @@ https://zeux.io/2020/02/27/writing-an-efficient-vulkan-renderer/
 Great article covering some of the more technical aspects of Vulkan. Helped with a lot of the technical decisions in relation to the renderer.
 
 https://learnopengl.com/
-<!-- TODO: Put description here -->
+Great resource for general graphics information. Even though it is specific to OpenGL, there is enough general information in here to be super useful.
 
 # Shaders
 https://thebookofshaders.com/  
