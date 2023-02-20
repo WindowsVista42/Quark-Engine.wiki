@@ -1,4 +1,4 @@
-I have implemented a number of cool features and technologies for the engine that I explain here.
+This section explains a number of features and technologies that I have implemented for the engine.
 
 ## Bindless GPU Driven Forward Renderer
 
