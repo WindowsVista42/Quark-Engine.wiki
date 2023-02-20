@@ -33,7 +33,7 @@ https://github.com/WindowsVista42/QuarkPackage
 - Performant
 - Simple API
 
-**Note:** The library currently doesn't support compression.
+**Note:** The library currently doesn't support compression, but will in the future.
 
 ## Code Example
 Reading and writing a package is only a couple of lines of code.
