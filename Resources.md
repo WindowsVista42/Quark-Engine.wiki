@@ -14,17 +14,17 @@ These are the third-party libraries I am currently using in the engine:
 
 # Languages
 These are the languages I am currently using in the engine:
-- [C++]()
-- [Python]()
-- [GLSL]()
+- C++
+- Python
+- GLSL
 
 # Tools
 These are the tools I am currently using in the engine:
-- [Neovim]() (Current editor of choice)
-- [Visual Studio Code]()
-- [Visual Studio]()
-- [Clangd]() (For LSP)
-- [CMake]()
+- [Neovim](https://neovim.io/) (Current editor of choice)
+- [Visual Studio Code](https://code.visualstudio.com/)
+- [Visual Studio](https://visualstudio.microsoft.com/)
+- [LLVM](https://llvm.org/) (For clang and clangd)
+- [CMake](https://cmake.org/)
 
 # Graphics
 https://vulkan-tutorial.com/  
