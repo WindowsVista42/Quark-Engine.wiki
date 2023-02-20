@@ -3,6 +3,8 @@ These are libraries I have developed for the engine that have been open-sourced.
 # ThreadPool
 https://github.com/WindowsVista42/ThreadPool
 
+This is a thread pool implemented in C++. It's intended to be used as a base for more complex multithreading structures and provides a minimal API to achieve this. I have put some work into optimizing it, and have thoroughly tested the implementation to make sure it works as expected.
+
 ## Features
 - Thread pool for sending work to multiple threads
 - Performant
@@ -28,8 +30,11 @@ int thread_pool_thread_count(ThreadPool* thread_pool);
 # QuarkPackage
 https://github.com/WindowsVista42/QuarkPackage
 
+This is a packager for read-only data written in C++. The API is aimed at providing a minimal interface for writing and reading data from packages. The library provides both a package format for read-only data and an optional manifest format for saving original filenames. The library is incredibly simple and should be fast enough for most use cases.
+
 ## Features
 - Package format for read-only data
+- Optional manifest format for original filenames
 - Performant
 - Simple API
 
