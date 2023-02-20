@@ -40,8 +40,7 @@ https://learnopengl.com/
 <!-- TODO: Put description here -->
 
 # Shaders
-
-https://thebookofshaders.com/
+https://thebookofshaders.com/  
 Covers the basics of writing shaders and more advanced techniques.
 
 https://knarkowicz.wordpress.com/2016/01/06/aces-filmic-tone-mapping-curve/  
