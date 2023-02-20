@@ -1,13 +1,13 @@
-## Core Layer
+# Core Layer
 The core layer is intended to provide general C++ utilities and math functions. This is also a static library for performance reasons.
 
-### Components:
+## Components
 - GLSL-inspired math library
 - C++ helpers
 - Typedefs
 - Utility #defines
 
-## Core Layer Examples
+## API Examples
 ```c++
   using u8    = uint8_t;
   using u16   = uint16_t;
@@ -41,8 +41,6 @@ Here I am showing some of the "GLSL-inspired" math libraries I have worked on. T
 
 As we can see, `conjugate` follows rule 1, and `quat_forward` follows rule 2. I try to keep the rest of the engine to simple conventions like this as it makes the API more predictable.
 
----
-
 ```c++
   // https://www.gingerbill.org/article/2015/08/19/defer-in-cpp/
   template <typename F>
@@ -62,7 +60,9 @@ As we can see, `conjugate` follows rule 1, and `quat_forward` follows rule 2. I 
   #define DEFER_3(x)    DEFER_2(x, __COUNTER__)
   #define defer(code)   auto DEFER_3(_defer_) = defer_func([&](){code;})
 ```
+
 Finally, I use this one all the time, it's a defer statement! It's from an [article](https://www.gingerbill.org/article/2015/08/19/defer-in-cpp/) by ginger bill and it lets you write code like this:
+
 ```c++
 // Normal way:
   void* contrived_example = malloc(contrived_amount);
@@ -75,12 +75,13 @@ Finally, I use this one all the time, it's a defer statement! It's from an [arti
   // 100s of lines later ...
   // *defer statement runs and contrived_example is freed on scope exit*
 ```
+
 It's helpful when you have operations you might want to group together, like allocating and freeing.
 
-## Platform Layer
+# Platform Layer
 This layer is intended to contain an OS-independent API with OS-dependant implementation all. It is a shared library with inline functions for things that need to be performant.
 
-### Components:
+## Components
 - Windows
 - Input
 - Shared libraries
@@ -93,7 +94,7 @@ This layer is intended to contain an OS-independent API with OS-dependant implem
 
 This layer contains APIs for OS abstractions but also contains a thread pool and arena allocator pool. The thread pool is using my [ThreadPool](https://github.com/WindowsVista42/ThreadPool) library. This library offers a high-performance thread pool with a very simple API. You can read more about it in the [ThreadPool](#threadpool---windowsvista42threadpool) section.
 
-## Platform Layer Examples
+## API Examples
 ```c++
   // Returns true if the key is currently down
   bool is_key_down(KeyCode key);
@@ -111,9 +112,8 @@ This layer contains APIs for OS abstractions but also contains a thread pool and
   // Returns the current 2d mouse position in pixels
   vec2 get_mouse_position();
 ```
-This is just showing some of the input API. Like everything else with the engine the API is intended to be very simple to use.
 
----
+This is just showing some of the input API. Like everything else with the engine the API is intended to be very simple to use.
 
 ```c++
   // Return a pointer to a valid virtual address space from the operating system
@@ -131,9 +131,12 @@ This is just showing some of the input API. Like everything else with the engine
   // Decommit physical memory from the address
   void os_decommit_mem(u8* ptr, usize size);
 ```
+
 This is showing the OS memory allocation API. Since modern x64 computers and operating systems support virtual addressing this API is built with that in mind. The virtual addressing functions are particularly useful for my implementation of arena allocators. They use virtual addressing to remove the need to copy data when resizing the internal memory pool.
 
-## Engine Layer
+# Engine Layer
+
+## Components
 - Renderer
 - Entity component system
 - Job scheduler
@@ -192,6 +195,7 @@ This is showing the OS memory allocation API. Since modern x64 computers and ope
   void begin_main_color_pass();
   void end_main_color_pass();
 ```
+
 ```
   inline void push_drawable(u32 material_id, Drawable* drawable, u32 material_index);
   inline void push_drawable_instance(u32 material_id, Drawable* drawable, void* material_instance);
@@ -251,7 +255,7 @@ This is showing the OS memory allocation API. Since modern x64 computers and ope
   void for_archetype(Include<I...> incl, Exclude<E...> excl, F f);
 ```
 
-## Plugin Loader
+# Plugin Loader
 - Automatically load and run plugins
 - All user-level code is just a plugin
 - Optional editor in the future
