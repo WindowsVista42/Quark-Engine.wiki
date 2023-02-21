@@ -21,7 +21,7 @@ These are the languages I am currently using in the engine:
 - Python
 - GLSL
 
-# Tools
+## Tools
 These are the tools I am currently using in the engine:
 - [Neovim](https://neovim.io/) (current editor of choice)
 - [Visual Studio Code](https://code.visualstudio.com/)
