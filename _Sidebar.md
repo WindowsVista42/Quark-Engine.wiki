@@ -1,4 +1,4 @@
-- [Home](https://github.com/WindowsVista42/Quark-Engine/wiki)
+### [Home](https://github.com/WindowsVista42/Quark-Engine/wiki)
 
 ## Overview
 - [Demo](https://github.com/WindowsVista42/Quark-Engine/wiki/Demo)
