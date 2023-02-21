@@ -1,5 +1,5 @@
 ## Introduction
-This section describes the major design decisions I have made for the engine.
+This page describes the major design decisions I have made for the engine in broad detail.
 
 ## Make the Engine Enjoyable to Use
 Starting this project, I wanted the engine to be easy and joyful to use. To do this, I had a couple of goals in mind:
