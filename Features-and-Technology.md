@@ -1,15 +1,27 @@
 This section explains a number of features and technologies that I have implemented for the engine.
 
-## Bindless GPU Driven Forward Renderer
+# Bindless GPU Driven Forward Renderer
 
-### Goals:
+## Separating Vertex Streams
+
+## Texture Arrays
+
+## Material Batching
+
+## Transforms and Models
+
+## Further Optimizations
+
+## Performance
+
+## Goals:
 - Use the GPU efficiently
 - Optimize for memory bandwidth
 - Simplify the CPU → GPU data pipeline
 - Lots of material types
 - Support MSAA and transparency natively
 
-### Methods:
+## Methods:
 - Use indirect draw calls
 - One draw call per material type
 - Forward+
@@ -62,13 +74,13 @@ draw_count: 225281
 culled_count: 0
 ```
 
-## Entity Component System
-For Quark I have written a custom entity component system. Earlier in the project, I was using [EnTT](https://github.com/skypjack/entt) (an awesome library), but felt I could simplify things, so I developed my own.
+# Entity Component System
+Quark utilizes a custom entity component system based on bitsets. The project previously used [EnTT](https://github.com/skypjack/entt), but after wrangling with some systems that felt bloated to use, I decided I would roll my own.
 
-The entity component system I developed is based on bitsets and was designed with CPU intrinsics in mind. As well, pointers to components are also stable which is useful for libraries like Bullet3. Instead of needing to allocate and store physics objects separately, we can pass a pointer to the storage directly.
+Like previously mentioned, the entity component system is based on a bitset. This allows us to accelerate many algorithms using CPU intrinsics while also allowing us to reduce the memory footprint of component flags considerably. It also features stable component pointers, which is useful for libraries like Bullet3 that interally hold on to object pointers.
 
-### Algorithm Explanation
-The algorithm is straightforward and only consists of a few parts. I was able to implement it in one day. And by the next day, I was able to implement a serialization/deserialization mechanism on top of it.
+## Algorithm
+The algorithm is straightforward and only consists of a few parts. I was able to implement it in one day. By the next day, I was able to implement a serialization mechanism on top of it.
 
 The key parts of the algorithm include the following:
 - Use an incrementing integer id for each component type
@@ -114,10 +126,10 @@ while(archetype != 0) {
   // apply user function ...
 }
 ```
-This utilizes GCC/Clang's `__builtin_ctz` method to find the index of the last 1 bit in the group. Once we calculate the index, we can zero the bit, then apply the update function to the entity. Once we have no more entities that match the group, the archetype will equal zero, and we can continue to the next group.
+This utilizes GCC/Clang's `__builtin_ctz()` method to find the index of the last 1 bit in the group. Once we calculate the index, we can zero the bit, then apply the update function to the entity. Once we have no more entities that match the group, the archetype will equal zero, and we can continue to the next group.
 
-### Performance
-For the rendering benchmark on my machine, the entity component system is able to process 225k entities in ~3.5ms. The algorithm is already ~3.5x faster than it used to be from some simple optimizations, with room to grow. Further optimizations could use SIMD to process entities in even larger batches, but for now, the performance is good enough.
+## Performance
+The rendering benchmark is able to process 225k entities in ~3.5ms on my machine (Ryzen 7 1700x). The algorithm is already ~3.5x faster than it used to be after some simple optimizations, and I expect it still has room to grow. If extra performance is needed, further optimizations could be made using SIMD to process entities in even larger batches. For now it's fast enough, so further improvements likely wont be needed soon.
 
 The following is a frame-time breakdown of the rendering benchmark on my machine (Ryzen 7 1700x and GTX 1070). The notable function here is `update0` which processes all renderable entities and sets them up to render.
 ```
@@ -135,10 +147,23 @@ end_drawing_materials          |   0.01 ms |   0.06%
 end_frame                      |   0.51 ms |   3.14%
 ```
 
-### Closing Statement
-The decision to develop a custom entity component system for Quark has proven to be a wise one. By building the solution for the specific use case, I was able to optimize it for the intended task. The use of a bitset has allowed for efficient composition and iteration; while also providing stable pointers that make interfacing with external libraries easier. The new system also made it possible to implement features that would have previously been difficult to implement. So far, I am extremely happy with how this system has turned out and will continue developing it further.
+## Plans
+- Lazily allocate component tables
 
-## Game State Serialization and Deserialization
+# Plugins / Modding
+- dynamic libraries
+- create apis that make modding easy
+- dllimport and dllexport on windows (engine_api, engine_var)
+
+## Interfacing
+
+# Game State Snapshots
+The game state snapshot system used in Quark works by dumping the entity component system and global resources out to disk. The system is simple and fast, and is also capable of automatically adapting to changes in data. It is not intended to replace a dedicated save system; rather, it acts as a really fast quick-save system.
+
+The current implementation is as simple as it gets but requires a handful of things to remain constant between loads and saves. During gameplay, this is not a concern since changes that would break the system only happen during initialization. Component IDs, global resources, and asset IDs all don't change at runtime so the system can be used to quickly reload the game state.
+
+## Algorithm Explanation
+Currently, the algorithm follows a couple steps:
 - Write entity component system to memory
 - Write global resources to memory
   - Store in special ".static" section
@@ -146,14 +171,43 @@ The decision to develop a custom entity component system for Quark has proven to
 - Compress
 - Write out to disk
 
-###### Spaceships demo can do this in less than 50ms on an SSD!
+Section attributes are used to declare custom data segments in a binary. In Quark, serializable resources are put in a custom ".static" section. We can then with some operating system magic get a pointer to the actual data of this section at runtime. Since we now have the pointer, it's as simple as reading and writing to the pointer to save and load the data.
 
-## GLSL Language Extension / Transpiler
+The engine uses [LZ4](https://github.com/lz4/lz4) since it decompresses extremely fast while giving good results. A lot of the data in the final snapshot is typically empty, so it's common to see the file size go from `33MB` down to `1.2MB` for example.
+
+## API Example
+```c++
+void save_snapshot(const char* filename);
+void load_snapshot(const char* filename);
+```
+Saving and loading the snapshot is as simple as calling `save_snapshot()` or `load_snapshot()`.
+
+## Long-Term Saves
+While the snapshot system technically works across multiple runs of a program it's not stable and will break long-term. An actual save system could account for that by implementing some 
+However, the snapshot system was built to be super fast and doesn't plan on taking any of this into account
+, need to implement some
+To support actual game saves I would need to implement
+
+- Improve robustness over long-term changes
+- Support custom hooks
+The current implementation isn't particularly robust to long-term changes. It would be nice to use it for long-term level-editing, but that's not quite possible yet. I just need to update the schema to support changes to components, plugins, and assets breaking.
+
+The system should support custom preprocessing hooks. This could be used to embed new data, update current data, and support pointers. More thinking needs to be done.
+
+# Generic Input Actions
+- Treat all actions as 0 to 1
+- bind multiple inputs to an action
+- support keyboard, mouse, and joystick inputs all in one place
+
+# Job Scheduler
+- Create a list of jobs to run in the engine. global init, global deinit, init, deinit, update
+- Handle changes between sets of job lists
+- Gather some performance statistics
+
+# GLSL Language Extension / Transpiler
 For this project, I built a GLSL language extension/transpiler with the ability to include other files and put related shaders in the same file. I built it using a python script to convert engine shaders to separate `.vert` and `.frag` files. It then takes these files and compiles them to spirv, in parallel, using `glslangValidator`.
 
-### Using it in Practice
-I break down how it works in practice, and what the tool does at each step.
-
+## Explanation
 ```glsl
 // INCLUDE: DEFAULT
 // SHADER_TYPE: DEFAULT
@@ -216,9 +270,10 @@ The fragment section starts at `// SECTION: FRAGMENT` and ends at the end of the
 
 The aces tone mapping function used was included from another file, and was translated to GLSL using [this implementation](https://github.com/TheRealMJP/BakingLab/blob/master/BakingLab/ACES.hlsl).
 
----
+## Plans
+- Consolidate includes a bit better
 
-## CLI Tooling
+# CLI Tooling
 The engine uses a python script to simplify the building and package process for games. This means that a user will almost never have to wrangle with C++ build systems.
 
 The script offers a simple API for doing common tasks like:
@@ -226,6 +281,7 @@ The script offers a simple API for doing common tasks like:
 - Running
 - Managing plugins
 
+## Examples
 Here is an example of the script where it prints out help information:
 ```
 ...\Quark>quark build
@@ -255,11 +311,13 @@ The script copies everything into a `build/current` folder which houses the most
 
 The script is built so that defining new arguments is as simple as updating a variable that maps arguments to functions. The tool can then automatically resolve the new argument, and will also print it out in help information.
 
-When building, the script internally keeps track of file changes to speed up compilations. I go into more detail about why you would want to do that [here](#compile-speed-optimizations).
+When building, the script internally keeps track of file changes to speed up compilations. I go into more detail about why you would want to do that [here](#compile-times).
 
----
+## Plans
+= Track and recompile shaders
+- More CLI options
 
-## Compile Speed Optimizations
+# Compile Times
 I have done a lot of work on the engine to improve compile times. The methods used include:
 - Using shared libraries
 - Lazily invoke CMake
@@ -268,9 +326,9 @@ I have done a lot of work on the engine to improve compile times. The methods us
 - Compiling with `-O2`
 
 <!-- TODO: not sure how to word this -->
-Compiling has improved so much that optimized builds are almost as fast to compile as debug builds.
+Compile times have improved so much that optimized builds are almost as fast to compile as debug builds.
 
-### Performance
+## Performance
 Incremental builds used to take 10+ seconds. Now, they take less than two:
 ```
 ...\Quark>quark build debug
@@ -282,7 +340,7 @@ Build took:  1.1742632389068604 s
 ```
 This is on a Ryzen 7 1700x and average SATA SSD.
 
-### Overview of Methods
+## Methods
 The three largest speedups in compile times come from using shared libraries, lazily invoking CMake, and reducing header file footprints.
 
 The engine was already built in mind to support plugins, so shared libraries were the obvious way to go. The benefit here is that we don't need to do as much when linking, so things compile faster. We technically might lose some performance at runtime, but I make up for this by inlining simple functions.
@@ -293,14 +351,32 @@ Some further optimizations have been made by shrinking the amount of includes in
 
 Finally, compiling with `-O2` helps speed things up over `-O3`, while not losing any performance.
 
----
+# Arena Based Memory Management
 
-## Arena Based Memory Management
-- Arenas
-- Fast
-- Virtual addressing
-- Predictable behavior
+Arenas are fast linear allocators. They can be used for organizing allocations into shared lifetimes. They can be explicitly passed to functions to be used for memory allocation. Arenas is simple and predictable, and offer a base for composing complex operations.
 
-![](lifetimes.png)
+## Algorithm
+A great overview the algorithm can be found [here](https://www.gingerbill.org/article/2019/02/08/memory-allocation-strategies-002/).
 
-## Plugins / Modding
+My arena implementation differs in that it allocates a large (>4 GB) block of virtual address space and lazily commits memory as needed. Additionally, arenas are fetched from a pool with new ones being initialized as needed. This approach gives me the ablity to resize arenas without needing to copy over any data. 
+
+## Using Arenas
+Arenas are primarily useful in offering a way to organize allocations together. Most allocations in games and game engines have simple lifetimes and arenas map well to this. By default, Quark breaks allocations into four categories: `global_arena`, `level_arena`, `frame_arena`, and scratch arenas.
+
+The UI system in Quark builds triangle lists for the GPU to render. Since UI data can change dynamically up to every frame, the engine uses the `frame_arena` for temporary allocations.
+
+allows customizable capacities for entities and material batches. Since these values are unknown beforehand, the engine uses the `global_arena` to dynamically allocate these at runtime.
+
+Using this approach keeps allocations organized and makes it clear how long allocations are supposed to live.
+
+Functions that allocate an unknown amount of memory are explicit and require an arena.
+
+Arenas can be used for scratch data.
+
+The first place I use arenas is for grouping common allocations into different lifetimes. Quark offers a `global_arena()`, `level_arena()`, and `frame_arena()`.
+
+The frame arena is useful in quark for the material batching system where it is used to dynamically allocate
+
+In most scenarios, the frame arena is sufficient for 
+
+# Job Scheduler
