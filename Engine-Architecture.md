@@ -1,5 +1,5 @@
 # Introduction
-This page overviews the engine architecture for Quark. In short, Quark is broken up into four layers: core, platform, engine, and plugins. I detail the role of each layer and provide code examples.
+This page overviews the engine architecture for Quark. In short, Quark is broken up into four layers: core, platform, engine, and plugins. The following sections detail the roles of each layer, provide code examples, and give perspective on why things are done this way.
 
 # Core Layer
 The core layer provides C++ utilities, math functions, typedefs. It is compiled as a static library and gets linked in all layers above it.
