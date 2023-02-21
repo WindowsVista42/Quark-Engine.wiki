@@ -1,5 +1,4 @@
-
-# Entity Component System
+## Introduction
 Quark utilizes a custom entity component system based on bitsets. The project previously used [EnTT](https://github.com/skypjack/entt), but after wrangling with some systems that felt bloated to use, I decided I would roll my own.
 
 Like previously mentioned, the entity component system is based on a bitset. This allows us to accelerate many algorithms using CPU intrinsics while also allowing us to reduce the memory footprint of component flags considerably. It also features stable component pointers, which is useful for libraries like Bullet3 that interally hold on to object pointers.
