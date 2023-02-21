@@ -248,6 +248,6 @@ mod_main() {
 Once a `mod_main` is defined, plugins only have to add jobs to the job scheduler and do any basic pre-engine initialization they might want to do.
 
 # Further Reading
-Many of the systems I have developed for the engine were barely mentioned here. For example, this section doesn't mention the custom entity component system I created, or how I was able to make my renderer fast without optimizing.
+Many of the systems I have developed for the engine were barely mentioned here. For example, this section doesn't mention the custom entity component system I created, or how I was able to make my renderer fast using simple algorithms.
 
 If you are curious for more details, check out some of the pages under **Technologies and Features** on the sidebar.
