@@ -1,3 +1,5 @@
+# Introduction
+
 # Core Layer
 The core layer is intended to provide general C++ utilities and math functions. This is also a static library for performance reasons.
 
