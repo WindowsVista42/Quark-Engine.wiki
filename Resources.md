@@ -1,4 +1,4 @@
-# Third-Party Libraries
+## Third-Party Libraries
 These are the third-party libraries I am currently using in the engine:
 - [glfw](https://github.com/glfw/glfw)
 - [VulkanMemoryAllocator](https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator)
@@ -12,7 +12,7 @@ These are the third-party libraries I am currently using in the engine:
 - [tinyobjloader](https://github.com/tinyobjloader/tinyobjloader)
 - [ttf2mesh](https://github.com/fetisov/ttf2mesh)
 
-# Languages
+## Languages
 These are the languages I am currently using in the engine:
 - C++
 - Python
@@ -26,7 +26,7 @@ These are the tools I am currently using in the engine:
 - [LLVM](https://llvm.org/) (For clang and clangd)
 - [CMake](https://cmake.org/)
 
-# Graphics
+## Graphics
 https://vulkan-tutorial.com/  
 Great tutorial that initially got me started with Vulkan. Covers everything from setting things up to getting your first things rendered. Beginner friendly.
 
@@ -39,7 +39,7 @@ Great article covering some of the more technical aspects of Vulkan. Helped with
 https://learnopengl.com/
 Great resource for general graphics information. Even though it is specific to OpenGL, there is enough general information in here to be super useful.
 
-# Shaders
+## Shaders
 https://thebookofshaders.com/  
 Covers the basics of writing shaders and more advanced techniques.
 
@@ -49,21 +49,21 @@ ACES tone mapping. Includes an implementation and explanation.
 https://github.com/WindowsVista42/Lizard-Wizard-Parberry-4210/tree/main/Lizard-Wizard/My%20Game/Shaders  
 Shaders I wrote for a previous project. I have translated a lot of the code over to this project.
 
-# Memory Allocation
+## Memory Allocation
 https://www.gingerbill.org/article/2019/02/01/memory-allocation-strategies-001/  
 The first part of a six-part memory allocation series covering different memory allocation techniques. Helped demystify the process of writing my own memory allocators.
 
 https://www.rfleury.com/p/untangling-lifetimes-the-arena-allocator/  
 In-depth overview of arena allocators. Helped me implement my own arena allocator pool that I currently use in the engine.
 
-# Programming
+## Programming
 https://handmadehero.org/  
 The entire process of making a game engine, on video. This is what initially motivated me to start making my own game engines.
 
 https://www.dataorienteddesign.com/dodmain/  
 Super helpful book on "data-oriented design." Helped me design some of my systems to use the CPU more optimally while still keeping things simple.
 
-# Math
+## Math
 https://blog.molecular-matters.com/2013/05/24/a-faster-quaternion-vector-multiplication/  
 Fast algorithm for quaternion-point rotation.
 
