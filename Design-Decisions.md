@@ -1,5 +1,5 @@
 ## Introduction
-This page describes the major design decisions I have made for the engine in broad detail.
+This page describes the major design decisions I have made for the engine in broad detail. This helps paint a picture of my goals and motivations going into, and while, making a game engine.
 
 ## Make the Engine Enjoyable to Use
 Starting this project, I wanted the engine to be easy and joyful to use. To do this, I had a couple of goals in mind:
@@ -14,7 +14,7 @@ My reasoning is that these all make programming less frustrating. Having to wres
 A specific goal I had in mind was to support the ability to easily write plugins. Writing the engine modularly with shared libraries allows this feature to exist. But, not only do we get plugins we also get faster compile times.
 
 ## Use Language Features Only When Needed
-I belive that game engine APIs should be as simple to use as possible. For Quark I have settled on a "C-Style" of C++. I prefer to write code resembling plain C if I do not need C++ language features. Doing things this way has simplified the APIs and made refactoring easier.
+I believe that game engine APIs should be as simple to use as possible. For Quark I have settled on a "C-Style" of C++. I prefer to write code resembling plain C if I do not need C++ language features. Doing things this way has simplified the APIs and made refactoring easier.
 
 ## Use Third Party Libraries Minimally
 My final goal was to minimize the use of third-party libraries. If the point is to learn about making game engines, then I should try to make game engine technologies as well.
