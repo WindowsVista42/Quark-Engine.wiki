@@ -39,5 +39,5 @@ The script is built so that defining new arguments is as simple as updating a va
 When building, the script internally keeps track of file changes to speed up compilations. I go into more detail about why you would want to do that [here](#compile-times).
 
 ## Plans
-= Track and recompile shaders
+- Track and recompile shaders
 - More CLI options
