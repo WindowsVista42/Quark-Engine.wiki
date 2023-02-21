@@ -1,12 +1,5 @@
 This section explains a number of features and technologies that I have implemented for the engine.
 
-# Job Scheduler
-- Create a list of jobs to run in the engine. global init, global deinit, init, deinit, update
-- Handle changes between sets of job lists
-- Gather some performance statistics
-
-
-
 # Arena Based Memory Management
 
 Arenas are fast linear allocators. They can be used for organizing allocations into shared lifetimes. They can be explicitly passed to functions to be used for memory allocation. Arenas is simple and predictable, and offer a base for composing complex operations.
