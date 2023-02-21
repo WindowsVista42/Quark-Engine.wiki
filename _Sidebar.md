@@ -3,7 +3,7 @@
 - [Design Decisions](https://github.com/WindowsVista42/Quark-Engine/wiki/Design-Decisions)
 - [Engine Architecture](https://github.com/WindowsVista42/Quark-Engine/wiki/Engine-Architecture)
 ## Technology and Features
-- [Renderer](https://github.com/WindowsVista42/Quark-Engine/wiki/Renderer)
+- [GPU Driven Rendering](https://github.com/WindowsVista42/Quark-Engine/wiki/GPU-Driven-Rendering)
 - [Entity Component System](https://github.com/WindowsVista42/Quark-Engine/wiki/Entity-Component-System)
 - [Plugins](https://github.com/WindowsVista42/Quark-Engine/wiki/Plugins)
 - [Game State Snapshots](https://github.com/WindowsVista42/Quark-Engine/wiki/Game-State-Snapshots)
