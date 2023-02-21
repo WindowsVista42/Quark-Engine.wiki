@@ -1,8 +1,4 @@
 This section explains a number of features and technologies that I have implemented for the engine.
-# Generic Input Actions
-- Treat all actions as 0 to 1
-- bind multiple inputs to an action
-- support keyboard, mouse, and joystick inputs all in one place
 
 # Job Scheduler
 - Create a list of jobs to run in the engine. global init, global deinit, init, deinit, update
