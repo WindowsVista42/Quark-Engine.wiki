@@ -8,7 +8,7 @@ This wiki is up to date as of February 20, 2023.
 - [Design Decisions](https://github.com/WindowsVista42/Quark-Engine/wiki/Design-Decisions)
 - [Engine Architecture](https://github.com/WindowsVista42/Quark-Engine/wiki/Engine-Architecture)
 ## Technology and Features
-- [Renderer](https://github.com/WindowsVista42/Quark-Engine/wiki/GPU-Driven-Rendering)
+- [Renderer](https://github.com/WindowsVista42/Quark-Engine/wiki/GPU-Driven-Renderer)
 - [Entity Component System](https://github.com/WindowsVista42/Quark-Engine/wiki/Entity-Component-System)
 - [Plugins](https://github.com/WindowsVista42/Quark-Engine/wiki/Plugins)
 - [Game State Snapshots](https://github.com/WindowsVista42/Quark-Engine/wiki/Game-State-Snapshots)
