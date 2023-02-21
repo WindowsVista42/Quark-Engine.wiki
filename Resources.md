@@ -1,5 +1,5 @@
 ## Introdution
-This page catalogs the primary external resources and technologies I have found useful while developing the engine. It contains a list of the libraries currently being used, languages being used, and links to websites I have found helpful.
+This page catalogs the main external resources and technologies I have found useful while developing the engine. It contains a list of the libraries currently being used, languages being used, and links to websites I have found helpful.
 
 ## Third-Party Libraries
 These are the third-party libraries I am currently using in the engine:
