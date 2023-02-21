@@ -21,4 +21,4 @@ My final goal was to minimize the use of third-party libraries. If the point is 
 
 For Quark, I typically only use libraries for things I have written in the past, or libraries that solve hard problems well. An example of the former would be [vk-bootstrap](https://github.com/charles-lunarg/vk-bootstrap) for initializing Vulkan, and an example of the latter would be [meshoptimizer](https://github.com/zeux/meshoptimizer) for optimizing meshes.
 
-For a complete list of third-party libraries I am using, check out the [Third Party](#third-party) section.
+For a complete list of third-party libraries I am using, check out the [Resources](https://github.com/WindowsVista42/Quark-Engine/wiki/Resources) page.
