@@ -1,25 +1,25 @@
-## Introduction
+# Introduction
 
-## Separating Vertex Streams
+# Separating Vertex Streams
 
-## Texture Arrays
+# Texture Arrays
 
-## Material Batching
+# Material Batching
 
-## Transforms and Models
+# Transforms and Models
 
-## Further Optimizations
+# Further Optimizations
 
-## Performance
+# Performance
 
-## Goals:
+# Goals:
 - Use the GPU efficiently
 - Optimize for memory bandwidth
 - Simplify the CPU → GPU data pipeline
 - Lots of material types
 - Support MSAA and transparency natively
 
-## Methods:
+# Methods:
 - Use indirect draw calls
 - One draw call per material type
 - Forward+
