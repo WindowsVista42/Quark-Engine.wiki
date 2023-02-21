@@ -1,9 +1,11 @@
-### [Home](https://github.com/WindowsVista42/Quark-Engine/wiki)
+## Home
+- [Link](https://github.com/WindowsVista42/Quark-Engine/wiki)
 
 ## Overview
 - [Demo](https://github.com/WindowsVista42/Quark-Engine/wiki/Demo)
 - [Design Decisions](https://github.com/WindowsVista42/Quark-Engine/wiki/Design-Decisions)
 - [Engine Architecture](https://github.com/WindowsVista42/Quark-Engine/wiki/Engine-Architecture)
+
 ## Technology and Features
 - [GPU Driven Rendering](https://github.com/WindowsVista42/Quark-Engine/wiki/GPU-Driven-Rendering)
 - [Entity Component System](https://github.com/WindowsVista42/Quark-Engine/wiki/Entity-Component-System)
@@ -15,6 +17,7 @@
 - [Arena Based Memory Management](https://github.com/WindowsVista42/Quark-Engine/wiki/-Arena-Based-Memory-Management)
 - [Generic Input Actions](https://github.com/WindowsVista42/Quark-Engine/wiki/Generic-Input-Actions)
 - [Job Scheduler](https://github.com/WindowsVista42/Quark-Engine/wiki/Job-Scheduler)
+
 ## Miscellaneous
 - [Open Sourced Libraries](https://github.com/WindowsVista42/Quark-Engine/wiki/Open-Sourced-Libraries)
 - [Resources](https://github.com/WindowsVista42/Quark-Engine/wiki/Resources)
