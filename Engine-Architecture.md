@@ -1,5 +1,5 @@
 # Introduction
-This page overviews the engine architecture for Quark. In short, Quark is broken up into four layers: core, platform, engine, and plugins. Each layer serves a specific role for the whole engine, which I detail here.
+This page overviews the engine architecture for Quark. In short, Quark is broken up into four layers: core, platform, engine, and plugins. I detail the role of each layer and provide code examples.
 
 # Core Layer
 The core layer is intended to provide general C++ utilities and math functions. This is also a static library for performance reasons.
@@ -64,7 +64,7 @@ privDefer<F> defer_func(F f) {
 #define defer(code)   auto DEFER_3(_defer_) = defer_func([&](){code;})
 ```
 
-Finally, I use this one all the time, it's a defer statement! It's from an [article](https://www.gingerbill.org/article/2015/08/19/defer-in-cpp/) by ginger bill and it lets you write code like this:
+Finally, I use this one all the time, it's a defer statement! It's from this [article](https://www.gingerbill.org/article/2015/08/19/defer-in-cpp/) and it lets you write code like this:
 
 ```c++
 // Normal way:
