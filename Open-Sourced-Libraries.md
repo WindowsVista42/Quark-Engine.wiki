@@ -1,4 +1,4 @@
-These are libraries I have developed for the engine that have been open-sourced. I expect the APIs of these libraries to be stable and think they can be useful to other people.
+This page catalogs libraries I have developed for the engine that have been open-sourced. These libraries should have stable APIs and were open-sourced so they could be useful to other people.
 
 # ThreadPool
 https://github.com/WindowsVista42/ThreadPool
