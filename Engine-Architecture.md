@@ -2,15 +2,10 @@
 This page overviews the engine architecture for Quark. In short, Quark is broken up into four layers: core, platform, engine, and plugins. I detail the role of each layer and provide code examples.
 
 # Core Layer
-The core layer is intended to provide general C++ utilities and math functions. This is also a static library for performance reasons.
-
-## Components
-- GLSL-inspired math library
-- C++ helpers
-- Typedefs
-- Utility #defines
+The core layer provides C++ utilities, math functions, typedefs. It is compiled as a static library and gets linked in all layers above it.
 
 ## API Examples
+### Typedefs
 ```c++
 using u8    = uint8_t;
 using u16   = uint16_t;
@@ -18,10 +13,9 @@ using u32   = uint32_t;
 using u64   = uint64_t;
 using usize = uintptr_t;
 ```
-Here I am just showing some of the typedefs that I like to use. Personally, I like the style of `u*` for unsigned integers and other base types, and have grown used to it.
+Here I am just showing some of the typedefs that I like to use. I personally like the style of `u*` for unsigned integers and use it for other base types.
 
----
-
+### Math Library
 ```c++
 // Return the forward vector of a quaternion
 vec3 quat_forward(quat a);
@@ -38,12 +32,13 @@ quat conjugate(quat a);
 // Return a normalized quaternion
 quat normalize(quat a);
 ```
-Here I am showing some of the "GLSL-inspired" math libraries I have worked on. The naming convention follows a few simple rules:
-1. If the operation has a concise mathematical name, use the mathematical name.
-2. Otherwise, follow a `type_operation` convention.
+Here I am showing part of the "GLSL-inspired" math library I have worked on. The naming convention is simple and follows two rules:
+1. If the operation has a concise mathematical name, use the mathematical name. (Example: `conjugate`)
+2. Otherwise, follow a `type_operation` convention. (Example: `quat_forward`)
 
-As we can see, `conjugate` follows rule 1, and `quat_forward` follows rule 2. I try to keep the rest of the engine to simple conventions like this as it makes the API more predictable.
+Keeping APIs to simple rules like this keeps things predictable for the user, making the API easier to work with.
 
+### Defer Statement
 ```c++
 // https://www.gingerbill.org/article/2015/08/19/defer-in-cpp/
 template <typename F>
@@ -63,9 +58,9 @@ privDefer<F> defer_func(F f) {
 #define DEFER_3(x)    DEFER_2(x, __COUNTER__)
 #define defer(code)   auto DEFER_3(_defer_) = defer_func([&](){code;})
 ```
+It's a defer statement! It's from this [article](https://www.gingerbill.org/article/2015/08/19/defer-in-cpp/).
 
-Finally, I use this one all the time, it's a defer statement! It's from this [article](https://www.gingerbill.org/article/2015/08/19/defer-in-cpp/) and it lets you write code like this:
-
+It lets you write code like:
 ```c++
 // Normal way:
 void* contrived_example = malloc(contrived_amount);
@@ -78,13 +73,13 @@ defer(free(contrived_example)); // Much easier to remember since it's right afte
 // 100s of lines later ...
 // *defer statement runs and contrived_example is freed on scope exit*
 ```
-
-It's helpful when you have operations you might want to group together, like allocating and freeing.
+We can use it to group related operations together, like allocation and freeing. But, it's useful anytime you want something to run on scope-exit. This can be allocation and freeing, as seen here, or it could be opening and closing a file, printing debug information, etc. This implementation even allows you to pass a block that gets run.
 
 # Platform Layer
-This layer is intended to contain an OS-independent API with OS-dependant implementation all. It is a shared library with inline functions for things that need to be performant.
+This layer is intended to contain an OS-independent API with OS-dependant implementations. It is a shared library with inline functions for things that need to be performant.
 
 ## Components
+This layer contains components for:
 - Windows
 - Input
 - Shared libraries
@@ -95,9 +90,10 @@ This layer is intended to contain an OS-independent API with OS-dependant implem
 - Arena allocator pool
 - Logging
 
-This layer contains APIs for OS abstractions but also contains a thread pool and arena allocator pool. The thread pool is using my [ThreadPool](https://github.com/WindowsVista42/ThreadPool) library. This library offers a high-performance thread pool with a very simple API. You can read more about it in the [ThreadPool](#threadpool---windowsvista42threadpool) section.
+This layer also uses my [ThreadPool](https://github.com/WindowsVista42/ThreadPool) library. This library offers a high-performance thread pool with a very simple API. You can read more about it on the [Open Sourced Libraries](https://github.com/WindowsVista42/Quark-Engine/wiki/Open-Sourced-Libraries) page.
 
 ## API Examples
+### User Input
 ```c++
 // Returns true if the key is currently down
 bool is_key_down(KeyCode key);
@@ -116,8 +112,9 @@ vec2 get_mouse_delta();
 vec2 get_mouse_position();
 ```
 
-This is just showing some of the input API. Like everything else with the engine the API is intended to be very simple to use.
+This shows an example of input API being used. Like everything else in the engine, it's intended to be as simple as is reasonable. Even without the documentation, it should be easy to figure out what functions do at a glance.
 
+### Memory Allocation
 ```c++
 // Return a pointer to a valid virtual address space from the operating system
 // You can call os_commit_mem() to commit physical memory to this address
@@ -134,10 +131,10 @@ void os_commit_mem(u8* ptr, usize size);
 // Decommit physical memory from the address
 void os_decommit_mem(u8* ptr, usize size);
 ```
-
-This is showing the OS memory allocation API. Since modern x64 computers and operating systems support virtual addressing this API is built with that in mind. The virtual addressing functions are particularly useful for my implementation of arena allocators. They use virtual addressing to remove the need to copy data when resizing the internal memory pool.
+This is showing the OS memory allocation API. This API is built with virtual addressing in mind since modern x64 computers and operating systems support it natively. This API is particularly useful for my implementation of arena allocators, where virtual addressing eliminates the need to move data when resizing.
 
 # Engine Layer
+The engine layer serves as the hub for all of the engine code. Things such as the entity component system and renderer live here. This layer is compiled into a dynamic library and contains inline functions for things that should be fast. This layer is intended to contain zero platform-specific code, as that job is delegated to the platform layer. When writing code for this layer, I don't have to worry about which platform I am running on, and can expect things to behave consistently. 
 
 ## Components
 - Renderer
@@ -152,9 +149,11 @@ This is showing the OS memory allocation API. Since modern x64 computers and ope
 - Dynamically linked with inlined functions
 - No platform-specific code
 
-```c++
-// Gpu Buffers
+## API Examples
 
+### Gpu Buffer Abstraction
+```c++
+// Used to declare the intended use case for a buffer
 declare_enum(BufferType, u32,
   Uniform      = 0,
   Storage      = 1,
@@ -166,11 +165,13 @@ declare_enum(BufferType, u32,
   IndexUpload  = 7,
 );
 
+// Create info for buffers
 struct BufferInfo {
   BufferType type;
   u32 size;
 };
 
+// Represents an actual GPU buffer
 struct Buffer {
   // ...
 };
@@ -185,31 +186,13 @@ engine_api void write_buffer(Buffer* dst, u32 dst_offset_bytes,
 engine_api void copy_buffer(VkCommandBuffer commands, Buffer* dst, u32 dst_offset_bytes,
                             Buffer* src, u32 src_offset_bytes, u32 size);
 ```
+This example shows my current GPU buffer abstraction. Since Vulkan requires you to be explicit about how things are going to be used, I have defined a `BufferType` type. This type is used in the `BufferInfo` struct to declare the intended use case for a set of buffers. Since `BufferType` maps to numbers ranging from 0 to 7, I can use a lookup table to query for the right flags when creating the buffer internally.
 
-```c++
-// Rendering
+The `create_buffers()` function is designed to create multiple buffers into a user-supplied array with the same info. This is important for frame overlapping since we need separate buffers to assure that we don't cause a data race while rendering.
 
-void begin_frame();
-void end_frame();
+The rest of the functions are there to make basic operations on buffers simple.
 
-void begin_main_depth_prepass();
-void end_main_depth_prepass();
-
-void begin_main_color_pass();
-void end_main_color_pass();
-```
-
-```c++
-inline void push_drawable(u32 material_id, Drawable* drawable, u32 material_index);
-inline void push_drawable_instance(u32 material_id, Drawable* drawable, void* material_instance);
-
-template <typename T>
-void push_drawable_instance(Drawable* drawable, T* material_instance);
-
-void build_material_batch_commands();
-void draw_material_batches();
-```
-
+### Helper Macros
 ```c++
 // -- Global Resource Declaration (in .hpp)
 
@@ -223,31 +206,18 @@ define_resource(EcsContext, {
   // default values...
 });
 
-// Component and material type declarations / definitions
-// follow this pattern. However we also call update_xyz()
+// Component and material type declarations/definitions
+// follow this pattern. However, we also call update_xyz()
 // to initialize them at runtime:
 
 update_component(Transform);
 ```
+The engine layer declares a handful of helper macros to make declaring global resources, component types, and material types easier. The system is broken into two parts: declaration and definition. We declare the data types in a header and then define where the data will live in a source file. Since the engine uses shared libraries, this distinction is largely a requirement since we have to make sure variables actually exist somewhere in the library.
 
+These macros are intended to be unobtrusive by only changing the syntax, not the overall semantics, of declaring and defining variables.
+
+### Templates
 ```c++
-// Entity Component System
-
-u32 create_entity(bool set_active = true);
-void destroy_entity(u32 entity_id);
-
-void  add_component_by_id(u32 entity_id, u32 component_id, void* data);
-void  remove_component_by_id(u32 entity_id, u32 component_id);
-void* get_component_by_id(u32 entity_id, u32 component_id);
-bool  has_component_by_id(u32 entity_id, u32 component_id);
-// ...
-
-// #define for convenience
-#define get_component(entity_id, type) // defined in internal/ecs.hpp
-// ...
-
-// Archetype iteration
-
 template <typename... T>
 struct Include {};
 
@@ -257,9 +227,27 @@ struct Exclude {};
 template <typename... I, typename... E, typename F>
 void for_archetype(Include<I...> incl, Exclude<E...> excl, F f);
 ```
+Overall, the codebase tries to minimize template usage to places that truly need type information. One such place is when iterating over groups of entities by archetype.
+
+The entity component system internally assigns integer IDs to components for simplicity and performance. Grabbing the corresponding ID for any component is as simple as putting `ComponentType::COMPONENT_ID`. Variadic templates are the simplest solution I have found to this problem so far. Ideally, I could use a macro since they compile faster, but they don't map to this problem well since I want separate include and exclude lists.
 
 # Plugin Loader
-- Automatically load and run plugins
-- All user-level code is just a plugin
-- Optional editor in the future
-- Optional physics based on need
+The plugin loader is used to run games in the engine. It's a standalone executable that searches for plugins in the current directory and loads them. Once all files have been exhausted, it initializes the engine and runs it.
+
+Plugin support not only makes modding possible but it allows simplifies the creation of games since everything is just a mod. Editors and libraries can additionally be created as plugins to allow for optional features.
+
+## Plugin Creation
+Creating a plugin only requires a `mod_main()` function to be defined somewhere in the shared library. The plugin loader will then automatically pick up on this and run the `mod_main()` function to load the plugin.
+
+Since `mod_main` is a macro, defining a plugin just requires putting the following in a source file.
+```c++
+mod_main() {
+  // add jobs, do some basic initialization, etc ...
+}
+```
+Once a `mod_main` is defined, plugins only have to add jobs to the job scheduler and do any basic pre-engine initialization they might want to do.
+
+# Further Reading
+Many of the systems I have developed for the engine were barely mentioned here. For example, this section doesn't mention the custom entity component system I created, or how I was able to make my renderer fast without optimizing.
+
+If you are curious for more details, check out some of the pages under **Technologies and Features** on the sidebar.
