@@ -128,59 +128,15 @@ Rendering a mesh just requires specifying an offset and length into the buffer, 
 ## Further Optimizations
 The renderer is currently in a good state, but it has the ability to be optimized further. The two biggest improvements I could make would be to build command buffers on the GPU and to use forward+ rendering. Both of these techniques offer significant performance gains, but would require some significant engineering work that isn't needed yet.
 
-A couple easy changes for free performance:
-- The culling algorithm should use SIMD
+A couple of easy changes for free performance:
+- Use SIMD for culling
+- Use
 
 ## Additions
-The renderer currently does not have a way to perform a post process passes. This will get added eventually as they can make some really unique effects.
+The renderer currently does not have a way to perform post-process passes. This will get added eventually as they can make some really unique effects.
 
 ## Performance
-
-## Goals:
-- Use the GPU efficiently
-- Optimize for memory bandwidth
-- Simplify the CPU → GPU data pipeline
-- Lots of material types
-- Support MSAA and transparency natively
-
-## Methods:
-- Use indirect draw calls
-- One draw call per material type
-- Forward+
-- Depth pre-pass
-- Frustum culling, LOD selection, and occlusion culling possible on GPU
-- Aim for minimal processing on the CPU
-
-```c++
-// "Drawable" Data
-
-  struct Drawable {
-    Transform transform;
-    Model model;
-  };
-
-// ...
-
-// Command Building Loop
-
-  indirect_commands[_batch_context->total_draw_count + _batch_context->material_draw_count[i]] = {
-    .indexCount = mesh_instance->count,
-    .instanceCount = 1,
-    .firstIndex = mesh_instance->offset,
-    .vertexOffset = 0,
-    .firstInstance = _batch_context->material_draw_count[i], // material index
-  };
-
-  copy_mem(material_data, material, info->material_size);
-  copy_mem(transform_data, drawable, sizeof(Drawable));
-
-  material_data += info->material_size;
-  transform_data += sizeof(Drawable);
-```
-
-- 225k dynamic entities at ~60 fps on a GTX 1070 and Ryzen 1700x
-- Indirect draw calls are fast!
-- Room to improve
+In a quick performance benchmark I made, I was able to get 225k draw calls while rendering textured entities on a GTX 1070 and Ryzen 7 1700x. This is largely a contrived benchmark, but it helps to show that performance will be good enough for many types of games.
 
 ```
 ---- Performance Statistics ----
