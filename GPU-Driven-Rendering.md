@@ -10,14 +10,15 @@ A great overview of what GPU driven rendering is can be found [here](https://vkg
 The following sections detail the techniques being used and broadly how these were implemented in Quark.
 
 ## Frame Breakdown
-![Frame color](images/Frame-Color.png)
+[[/images/Frame-Color.PNG|Frame color]]
 
 I am going to break down what happens during this frame in the demo.
 
 ### 
 
 Here is what it looks like as seen in RenderDoc:
-![Frame breakdown as seen in RenderDoc](images/Frame-Breakdown.png)
+
+[[/images/Frame-Breakdown.PNG|Frame breakdown as seen in RenderDoc]]
 
 Explained at each step:
 
@@ -27,7 +28,7 @@ Explained at each step:
 
 - At `996 - 1988` we draw the color pass and issue the indirect draw call at `1002-1977` for everything with a `ColorMaterial`. Like before, this step does everything from binding vertex buffers, to pushing constants.
 
-- At
+- At `1981` we draw the UI. Since this scene has no UI being rendered the draw count is 0.
 
 - At `1985` we resolve for MSAA. Since the engine uses a forward renderer, we natively have support for MSAA and manually resolve it here. Manually resolving MSAA here doesn't affect performance any, but was simpler to implement in this instance.
 
@@ -36,7 +37,7 @@ Explained at each step:
 - At `1990` we have finished recording recording commands and can sumbit to the GPU.
 
 ### Depth Prepass
-![Frame depth](images/Frame-Depth.png)
+[[/images/Frame-Depth.png|Frame depth]]
 Some important things to note is that the renderer uses a depth prepass. This is so that we can negate the effects of pixel overdraw for expensive fragment shaders. In this case, the depth prepass is not particularly needed (and is probably slower), but we're already rendering at 1,000 FPS so it doesn't really matter.
 
 Finally, the renderer uses reverse-z for depth. This means that depth values are mapped in reverse from 1.0 to 0.0, improving floating point precision over larger ranges. More information can be found [here](https://developer.nvidia.com/content/depth-precision-visualized).
@@ -44,7 +45,7 @@ Finally, the renderer uses reverse-z for depth. This means that depth values are
 ### UI Rendering
 At the moment, the CPU builds triangle lists that then get pushed to the GPU for rendering. This approach was inspired by the approach outlined in [One Draw Call UI](https://www.gamedeveloper.com/disciplines/one-draw-call-ui). The benefit of this approach is that rendering UI, and specifically text, is incredibly simple and supports transparency without any tricks.
 
-![Text Rendering](images/Text.png)
+[[/images/Text.PNG|Text Rendering]]
 
 To get better text edges the engine uses MSAA when rendering UI. A better approach in the future would be to use signed distance fields, however some more work would be required to get that integrated nicely. For now, this approach is works well enough for my needs.
 
