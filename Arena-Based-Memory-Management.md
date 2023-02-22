@@ -11,16 +11,4 @@ Arenas are primarily useful in offering a way to organize allocations together. 
 
 The UI system in Quark builds triangle lists for the GPU to render. Since UI data can change dynamically up to every frame, the engine uses the `frame_arena` for temporary allocations.
 
-allows customizable capacities for entities and material batches. Since these values are unknown beforehand, the engine uses the `global_arena` to dynamically allocate these at runtime.
-
-Using this approach keeps allocations organized and makes it clear how long allocations are supposed to live.
-
-Functions that allocate an unknown amount of memory are explicit and require an arena.
-
-Arenas can be used for scratch data.
-
-The first place I use arenas is for grouping common allocations into different lifetimes. Quark offers a `global_arena()`, `level_arena()`, and `frame_arena()`.
-
-The frame arena is useful in quark for the material batching system where it is used to dynamically allocate
-
-In most scenarios, the frame arena is sufficient for 
+## WIP
