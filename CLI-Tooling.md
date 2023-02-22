@@ -37,7 +37,3 @@ The script copies everything into a `build/current` folder which houses the most
 The script is built so that defining new arguments is as simple as updating a variable that maps arguments to functions. The tool can then automatically resolve the new argument, and will also print it out in help information.
 
 When building, the script internally keeps track of file changes to speed up compilations. I go into more detail about why you would want to do that [here](#compile-times).
-
-## Plans
-- Track and recompile shaders
-- More CLI options
