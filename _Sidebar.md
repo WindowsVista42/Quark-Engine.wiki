@@ -9,11 +9,11 @@
 ## Technology and Features
 - [GPU Driven Rendering](https://github.com/WindowsVista42/Quark-Engine/wiki/GPU-Driven-Rendering)
 - [Entity Component System](https://github.com/WindowsVista42/Quark-Engine/wiki/Entity-Component-System)
-<!-- - [Plugins](https://github.com/WindowsVista42/Quark-Engine/wiki/Plugins) -->
 - [Game State Snapshots](https://github.com/WindowsVista42/Quark-Engine/wiki/Game-State-Snapshots)
 - [CLI Tooling](https://github.com/WindowsVista42/Quark-Engine/wiki/CLI-Tooling)
 - [GLSL Transpiler](https://github.com/WindowsVista42/Quark-Engine/wiki/GLSL-Transpiler)
 - [Compile Time Improvements](https://github.com/WindowsVista42/Quark-Engine/wiki/Compile-Time-Improvements)
+<!-- - [Plugins](https://github.com/WindowsVista42/Quark-Engine/wiki/Plugins) -->
 <!-- - [Arena Based Memory Management](https://github.com/WindowsVista42/Quark-Engine/wiki/-Arena-Based-Memory-Management) -->
 <!-- - [Generic Input Actions](https://github.com/WindowsVista42/Quark-Engine/wiki/Generic-Input-Actions) -->
 <!-- - [Job Scheduler](https://github.com/WindowsVista42/Quark-Engine/wiki/Job-Scheduler) -->
