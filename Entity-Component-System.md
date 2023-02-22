@@ -70,6 +70,3 @@ reset_material_batches         |   0.00 ms |   0.00%
 end_drawing_materials          |   0.01 ms |   0.06%
 end_frame                      |   0.51 ms |   3.14%
 ```
-
-## Plans
-- Lazily allocate component tables
