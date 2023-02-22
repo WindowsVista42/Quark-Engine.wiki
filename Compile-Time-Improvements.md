@@ -30,4 +30,4 @@ Incremental builds used to take 10+ seconds. Now, they take less than two:
 Build took:  1.1742632389068604 s
 ...
 ```
-This is on a Ryzen 7 1700x and average SATA SSD.
+This is on a Ryzen 7 1700x and an average SSD.
