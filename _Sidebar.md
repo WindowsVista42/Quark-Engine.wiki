@@ -9,7 +9,7 @@
 ## Technology and Features
 - [GPU Driven Rendering](https://github.com/WindowsVista42/Quark-Engine/wiki/GPU-Driven-Rendering)
 - [Entity Component System](https://github.com/WindowsVista42/Quark-Engine/wiki/Entity-Component-System)
-- [Plugins](https://github.com/WindowsVista42/Quark-Engine/wiki/Plugins)
+<!-- - [Plugins](https://github.com/WindowsVista42/Quark-Engine/wiki/Plugins) -->
 - [Game State Snapshots](https://github.com/WindowsVista42/Quark-Engine/wiki/Game-State-Snapshots)
 - [CLI Tooling](https://github.com/WindowsVista42/Quark-Engine/wiki/CLI-Tooling)
 - [GLSL Transpiler](https://github.com/WindowsVista42/Quark-Engine/wiki/GLSL-Transpiler)
