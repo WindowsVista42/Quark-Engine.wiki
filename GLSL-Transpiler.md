@@ -63,6 +63,3 @@ void main() {
 The fragment section starts at `// SECTION: FRAGMENT` and ends at the end of the file.
 
 The aces tone mapping function used was included from another file, and was translated to GLSL using [this implementation](https://github.com/TheRealMJP/BakingLab/blob/master/BakingLab/ACES.hlsl).
-
-## Plans
-- Consolidate includes a bit better
