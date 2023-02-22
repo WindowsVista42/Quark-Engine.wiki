@@ -7,7 +7,7 @@ I have done a lot of work on the engine to improve compile times. The methods us
 - Compiling with `-O2`
 
 <!-- TODO: not sure how to word this -->
-Compile times have improved so much that optimized builds are almost as fast to compile as debug builds.
+Compile times have improved so much that optimized builds compile almost as fast as debug builds.
 
 ## Methods
 The three largest speedups in compile times come from using shared libraries, lazily invoking CMake, and reducing header file footprints.
