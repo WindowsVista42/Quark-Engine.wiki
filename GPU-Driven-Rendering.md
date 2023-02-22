@@ -9,82 +9,129 @@ A great overview of what GPU driven rendering is can be found [here](https://vkg
 
 The following sections detail the techniques being used and broadly how these were implemented in Quark.
 
-## Rendering Pipeline
+## Frame Breakdown
+![Frame color](Frame-Color.png)
 
-## Simple Material Batching
-Quark implements a simple material batching system that is capable of issuing one draw call per material type. The algorithm is simple and follows a couple steps:
-- push renderables into large arrays before rendering
-- cull renderables
-- when building 
+I am going to break down what happens during this frame in the demo.
 
-- one draw call per material type
-- things are formatted into simple arrays
-- go through basic algo
-- indirect draw calls
+### 
 
-Show drawable type
+Here is what it looks like as seen in RenderDoc:
+![Frame breakdown as seen in RenderDoc](Frame-Breakdown.png)
+
+Explained at each step:
+
+- At `0 - 10` the renderer waits for the last frame to finish, unmaps some buffers, and begins recording commands for the next frame.
+
+- At `11 - 995` we draw the depth prepass and at at `18 - 993` is where we draw everything with a `ColorMaterial`. Internally this step binds the vertex and index buffers, binds the rendering pipeline, binds the resources to the shaders, pushes constants, and finally issues an indirect draw call.
+
+- At `996 - 1988` we draw the color pass and issue the indirect draw call at `1002-1977` for everything with a `ColorMaterial`. Like before, this step does everything from binding vertex buffers, to pushing constants.
+
+- At
+
+- At `1985` we resolve for MSAA. Since the engine uses a forward renderer, we natively have support for MSAA and manually resolve it here. Manually resolving MSAA here doesn't affect performance any, but was simpler to implement in this instance.
+
+- At `1988` we blit the image to the swapchain. The renderer uses `RGBA16` colors to support HDR rendering, so we need to blit from this image to the swapchain for displaying.
+
+- At `1990` we have finished recording recording commands and can sumbit to the GPU.
+
+### Depth Prepass
+![Frame depth](Frame-Depth.png)
+Some important things to note is that the renderer uses a depth prepass. This is so that we can negate the effects of pixel overdraw for expensive fragment shaders. In this case, the depth prepass is not particularly needed (and is probably slower), but we're already rendering at 1,000 FPS so it doesn't really matter.
+
+Finally, the renderer uses reverse-z for depth. This means that depth values are mapped in reverse from 1.0 to 0.0, improving floating point precision over larger ranges. More information can be found [here](https://developer.nvidia.com/content/depth-precision-visualized).
+
+### UI Rendering
+At the moment, the CPU builds triangle lists that then get pushed to the GPU for rendering. This approach was inspired by the approach outlined in [One Draw Call UI](https://www.gamedeveloper.com/disciplines/one-draw-call-ui). The benefit of this approach is that rendering UI, and specifically text, is incredibly simple and supports transparency without any tricks.
+
+![Text Rendering](Text.png)
+
+To get better text edges the engine uses MSAA when rendering UI. A better approach in the future would be to use signed distance fields, however some more work would be required to get that integrated nicely. For now, this approach is works well enough for my needs.
+
+## Material Batching with Indirect Rendering
+Quark implements a simple material batching system that is capable of issuing one draw call per material type using indirect rendering.
+
+The algorithm follows a few simple steps:
+1. Push drawables into batches at runtime
+2. Process all drawables, performing some basic culling or other processing
+3. Copy over surviving drawables with their material info to the GPU.
+4. Build indirect commands from surviving drawables
+5. Issue indirect commands for required render passes
+6. Clear batches for the next frame
+
+All a user has to interface with is a single function call. This function looks like:
 ```c++
+inline void push_drawable(u32 material_id, Drawable* drawable, void* material_data);
 ```
+It takes a material ID, pointer to drawable data to copy, and pointer to material data to copy. This function copies the passed in data onto the end of the current batch for the material ID.
 
-Talk about how its just a memcpy
+Drawables are also simple, consisting of a `Transform` and `Model`.
+```c++
+struct Drawable {
+  Transform transform;
+  Model model;
+};
+```
+These effectively get `memcpy`'d over to the GPU.
 
-talk about how draw calls are built
+Copying these over and building draw commands looks like this:
+```c++
+indirect_commands[batches->total_draw_count + batches->material_draw_counts[i]] = {
+  .indexCount = mesh->count,
+  .instanceCount = 1,
+  .firstIndex = mesh->offset,
+  .vertexOffset = 0,
+  .firstInstance = batches->material_draw_counts[i], // material index
+};
 
-some other minor information about how the commands get re-used for different passes
+copy_mem(material_data, material, material_info->material_size);
+copy_mem(drawable_data, drawable, sizeof(Drawable));
 
-the commands dont get reset until right before the frame ends to let users do custom things
+material_data += material_info->material_size;
+drawable_data += sizeof(Drawable);
+```
+Commands get built into one large buffer with offsets for each batch. The important part to note is just how simple it is to build commands and push data. Virtually-zero processing is done, keeping the system extremely fast.
+
+Commands are also re-used for separate render passes and are not cleared until as late as possible. We do the former so that we can re-use commands from the depth prepass for the main color pass. We do the latter so that if a user wanted to use the commands for something custom, they can do that.
 
 ## Forward Rendering
-Oftentimes when rendering, GPUs are not actually limited by the speed at which they can process, but by the speed at which they can get data in. Quark currently uses forward rendering as it reduces the memory bandwidth used compared to deferred rendering. The algorithm being used is not currently forward+, but I plan to implement that in the future.
+Quark uses forward rendering for a couple of reasons: less memory bandwidth usage, native MSAA, and native transparency. Compared to deferred rendering, antialiasing and transparency require fewer tricks, and the memory bandwidth reductions are extremely helpful for scaling with high resolutions better.
 
-The primary benefit of using forward rendering is that we don't have to save a G-buffer to the GPU, reducing how much memory bandwidth is used. While we don't have to use a G-buffer, forward renderers typically have much more expensive fragment shaders. To negate this, Quark uses a depth-prepass so pixels are not overdrawn when running fragment shaders. Forward+ would additionally improve performance here, by letting shaders only calculate lighting for lights that are visible.
+Since the renderer is not deferred, and does not use a G-buffer, it performs a depth prepass to negate overdraw for the more expensive fragment shaders. The algorithm being used currently not forward+, but I plan to implement that in the future. Forward+ would be useful to bring the number of lights supported on-par or beyond that of deferred rendering. Having MSAA and transparency natively is also a huge win since we get real antialiasing and real transparency without tricks.
 
-## Draw Indirect
+## High-Level Optimizations
+
+### Draw Indirect
 Draw indirect differs from typical draw calls in that it takes parameters from a GPU buffer instead of the call itself. In Quark this means that the material batching system builds commands directly, then makes one large indirect call to render all of the entities.
 
-The benefit with doing things this way, even naively, is that you get substantial performance improvements. A direct translation of my code to draw indirect was able to immediately achieve a ~2x performance gain.
+The benefit with doing things this way, even naively, is that you get substantial performance improvements. A direct translation of my code to use draw indirect immediately achieved a ~2x performance gain.
 
+### Frame Overlapping
+The renderer used in Quark uses frame overlapping to better utilize the GPU. This helps to ease things out and keep systems saturated if the CPU or GPU aren't running at the same speed (which is virtually always). In the case of Quark, it renders up to 2 frames in parallel.
 
-## Frame Overlapping
-The renderer used in Quark uses frame overlapping to better utilize the GPU. If either the CPU or GPU are running faster than one another, we can ease out the work and keep everything saturated by allowing the system to render multiple frames at a time. In the case of Quark, it renders up to 2 frames in parallel.
+This adds some complexity and requires all resources to have multiple copies if they are going to be read/write. Many APIs in the renderer are written with this fact in mind, and support creating multiple resources from the same info struct.
 
-This system requires
+### Uploading Transforms Directly
+The engine directly uploads transforms to the GPU. By doing this, the CPU-side of things effectively just becomes a memcpy as seen in the material batching system. It removes the need to calculate per-object transformation matrices while also letting us upload only 12 floats for this.
 
-- frame overlapping
-- need to support multiple instances of resources
-- CPU and GPU might run faster than the other so this smooths things out
-- easier to keep the GPU saturated
-
-
-## Other Minor Methods
-Here I mention some other minor methods used to simplify or optimize things.
-
-### Using Transforms Directly
-The engine directly uploads transforms to the GPU. By doing things this way the CPU-side of things effectively just becomes a memcpy, and we gain some slight reductions in GPU bandwidth usage.
-
-The actual code is literally just a memcpy:
-```c++
-```
+An example of what this looks like was shown in [Material Batching with Indirect Rendering](#material-batching-with-indirect-rendering).
 
 ### Separating Vertex Streams
-Vertex streams are separated on for the GPU. The benefit of doing things this way is that we can further reduce memory bandwidth if a shader does not need some specific data.
+Vertex streams are separated into separate buffers of positions, normals, and uvs. The benefit of this approach is that if a shader doesn't need normals or uvs, it isn't required to read those in. This is particularly the case with the depth prepass since it only needs the positions.
 
-It lets us optimize things as shown:
-- Main color passes use positions, normals, and uvs
-- Depth only passes use just the position
-- Shadow passes use just the positions
+### Unifying Vertex Buffers and Texture Arrays
+Meshes and textures are internally uploaded to unified buffers. This allows the renderer to only bind meshes and textures once, simplifying many processes and opening the door to some GPU-based algorithms.
 
-### Unified Vertex Buffers and Texture Arrays
-Meshes and textures are internally uploaded to unified buffers containing all of the data. This allows the renderer to only need to bind meshes and textures once, simplifying many processes and opening the door to some GPU algorithms.
-
-Rendering a mesh is then as simple as supplying an offset and length, and getting textures just requires supplying the index.
+Rendering a mesh just requires specifying an offset and length into the buffer, and rendering textures just requires supplying the index into the array.
 
 ## Further Optimizations
-The renderer is currently in a good state, but it has the ability to be optimized further. The two biggest improvements I could make would be to build command buffers on the GPU and to use forward+ rendering.
+The renderer is currently in a good state, but it has the ability to be optimized further. The two biggest improvements I could make would be to build command buffers on the GPU and to use forward+ rendering. Both of these techniques offer significant performance gains, but would require some significant engineering work that isn't needed yet.
 
-Both of these techniques offer significant performance gains, but for now the performance is fast enough. I will likely only implement these features when the need arises so I can focus on more important features in the meantime.
+A couple easy changes for free performance:
+- The culling algorithm should use SIMD
 
-However, in the short term I do need to implement 
+## Additions
+The renderer currently does not have a way to perform a post process passes. This will get added eventually as they can make some really unique effects.
 
 ## Performance
 
