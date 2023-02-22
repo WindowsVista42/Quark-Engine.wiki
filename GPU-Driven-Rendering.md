@@ -134,7 +134,7 @@ One easy change for free performance would be to use SIMD for culling.
 The renderer currently does not have a way to perform post-process passes. This will get added eventually as they can make some really unique effects.
 
 ## Performance
-In a quick performance benchmark I made, I was able to get 225k draw calls while rendering textured entities on a GTX 1070 and Ryzen 7 1700x. This is largely a contrived benchmark, but it helps to show that performance is very good even though more advanced algorithms haven't been implemented yet.
+In a quick performance benchmark I made, I was able to get 225k draw calls while rendering textured entities on a GTX 1070 and Ryzen 7 1700x. This is largely a contrived benchmark, but it helps to show that performance is good even though more advanced algorithms haven't been implemented yet.
 
 ```
 ---- Performance Statistics ----
