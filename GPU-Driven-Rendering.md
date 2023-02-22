@@ -5,14 +5,14 @@ In short, Quark uses a "Bindless GPU Driven Forward Renderer" written in Vulkan.
 2. Contains the whole scene on the GPU in such a way that many high-performance algorithms become possible
 3. Does not store an intermittent `G-Buffer` and instead renders final fragment colors directly to the output
 
-A great overview of what GPU-driven rendering is can be found [here](https://vkguide.dev/docs/gpudriven/gpu_driven_engines/). A great overview of Vulkan "best practices" can be found [here](https://zeux.io/2020/02/27/writing-an-efficient-vulkan-renderer/). These offer much better explanations than I could give here, and have been crucial in helping me implement the current system.
+A great overview of what GPU-driven rendering is can be found [here](https://vkguide.dev/docs/gpudriven/gpu_driven_engines/). A great overview of Vulkan "best practices" can be found [here](https://zeux.io/2020/02/27/writing-an-efficient-vulkan-renderer/). These offer much better explanations than I could give, and have been crucial in helping me implement the current system.
 
-The following sections detail the techniques being used and broadly how these were implemented in Quark.
+**Note:** Most of my time has gone into developing a solid foundation for the renderer. The shaders being used are currently as barebones as it gets, but there is nothing stopping the system from using something higher-fidelity. I just haven't developed that yet because my focus has been elsewhere.
 
 ## Frame Breakdown
 [[/images/Frame-Color.PNG|Frame color]]
 
-I am going to break down what happens during this frame in the demo.
+I am going to break down what happens during a frame in the demo.
 
 ### 
 
